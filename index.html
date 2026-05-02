@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SearchX Ultra</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+    transition: 0.3s;
+}
+
+.dark {
+    background: linear-gradient(135deg, #1e1e1e, #121212);
+    color: white;
+}
+
+/* TOPBAR */
+.topbar {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+}
+
+/* ABAS */
+.tabs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+}
+
+.tab {
+    padding: 8px 15px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.tab.active {
+    background: #4285f4;
+    color: white;
+}
+
+.tab:hover {
+    transform: scale(1.1);
+}
+
+.add-tab {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* CONTEÚDO */
+.page {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeIn 0.5s ease;
+}
+
+.page.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+.logo {
+    font-size: 60px;
+    margin-top: 100px;
+    font-weight: bold;
+}
+
+.search-box {
+    margin-top: 20px;
+    width: 50%;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border-radius: 30px;
+    border: none;
+    font-size: 18px;
+    outline: none;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+input:focus {
+    transform: scale(1.03);
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    background: #4285f4;
+    color: white;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.1);
+    background: #3367d6;
+}
+
+.results {
+    margin-top: 30px;
+    width: 60%;
+}
+
+.result {
+    background: rgba(255,255,255,0.4);
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 15px;
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.4s ease;
+}
+
+.result:hover {
+    transform: scale(1.02);
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="tabs" id="tabs"></div>
+    <div class="add-tab" onclick="addTab()">＋</div>
+    <button onclick="toggleDark()">🌙</button>
+</div>
+
+<div id="pages"></div>
+
+<script>
+let tabCount = 0;
+
+const fakeDatabase = [
+    {title: "YouTube", desc: "Vídeos", link: "https://youtube.com"},
+    {title: "Wikipedia", desc: "Enciclopédia", link: "https://wikipedia.org"},
+    {title: "GitHub", desc: "Código", link: "https://github.com"},
+    {title: "ChatGPT", desc: "IA", link: "https://chat.openai.com"}
+];
+
+function addTab() {
+    tabCount++;
+
+    const tabId = "tab" + tabCount;
+
+    // Criar aba
+    const tab = document.createElement("div");
+    tab.className = "tab";
+    tab.innerText = "Nova aba";
+    tab.onclick = () => activateTab(tabId);
+
+    document.getElementById("tabs").appendChild(tab);
+
+    // Criar página
+    const page = document.createElement("div");
+    page.className = "page";
+    page.id = tabId;
+
+    page.innerHTML = `
+        <div class="logo">SearchX</div>
+        <div class="search-box">
+            <input placeholder="Pesquisar..." onkeydown="if(event.key==='Enter') search('${tabId}', this.value)">
+        </div>
+        <button onclick="search('${tabId}', this.previousElementSibling.firstElementChild.value)">Buscar</button>
+        <div class="results"></div>
+    `;
+
+    document.getElementById("pages").appendChild(page);
+
+    activateTab(tabId);
+}
+
+function activateTab(id) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+
+    document.getElementById(id).classList.add("active");
+
+    const tabs = document.querySelectorAll(".tab");
+    tabs.forEach((t, i) => {
+        if("tab"+(i+1) === id) t.classList.add("active");
+    });
+}
+
+function search(tabId, query) {
+    const page = document.getElementById(tabId);
+    const resultsDiv = page.querySelector(".results");
+
+    resultsDiv.innerHTML = "";
+
+    const results = fakeDatabase.filter(item => item.title.toLowerCase().includes(query.toLowerCase()));
+
+    if(results.length === 0) {
+        resultsDiv.innerHTML = "<p>Nenhum resultado.</p>";
+        return;
+    }
+
+    results.forEach(item => {
+        resultsDiv.innerHTML += `
+            <div class="result">
+                <a href="${item.link}" target="_blank">${item.title}</a>
+                <p>${item.desc}</p>
+            </div>
+        `;
+    });
+}
+
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+
+// iniciar com 1 aba
+addTab();
+</script>
+
+</body>
+</html>
